@@ -4,7 +4,7 @@ Proyek ini mengembangkan aplikasi klasifikasi citra cuaca menggunakan pendekatan
 
 ## Tautan Proyek
 
-- **Demo aplikasi:** https://skyvisionn.streamlit.app/
+- **Demo aplikasi:** https://weatherrecognition.streamlit.app
 - **Repository GitHub:** https://github.com/dhifasalsa/Weather-Classification
 - **Dataset Kaggle:** https://www.kaggle.com/datasets/jehanbhathena/weather-dataset
 
