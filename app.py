@@ -473,71 +473,6 @@ def overlay(image, cam):
 
 
 # ============================================================
-# 5B. PEMERIKSA FOTO KAMERA (CLIP)
-# ============================================================
-
-# Deskripsi foto yang boleh dianalisis
-TEKS_CUACA = [
-    "a photo of an outdoor landscape or the sky",
-    "a photo of dew drops on leaves or grass",
-    "a photo of fog or smog",
-    "a photo of frost, ice or rime on a surface or branches",
-    "a photo of hailstones",
-    "a photo of lightning in the sky",
-    "a photo of rain or raindrops",
-    "a photo of a rainbow",
-    "a photo of a sandstorm",
-    "a photo of snow"
-]
-
-# Deskripsi foto yang ditolak
-TEKS_BUKAN_CUACA = [
-    "a selfie or a photo of a person's face",
-    "a photo of people indoors",
-    "a photo of a hand",
-    "a photo of an indoor room, wall or ceiling",
-    "a photo of an object on a table",
-    "a photo of a laptop, phone or electronic device",
-    "a photo of food or drink",
-    "a photo of an animal or pet",
-    "a photo of a document or text",
-    "a dark or blank photo"
-]
-
-# Makin besar angkanya, makin longgar (foto lebih mudah lolos)
-BATAS_TOLAK = 0.5
-
-
-@st.cache_resource(show_spinner="Memuat pemeriksa foto...")
-def load_pemeriksa():
-    from fastembed import ImageEmbedding, TextEmbedding
-
-    vision = ImageEmbedding("Qdrant/clip-ViT-B-32-vision")
-    text = TextEmbedding("Qdrant/clip-ViT-B-32-text")
-    vectors = np.array(list(text.embed(TEKS_CUACA + TEKS_BUKAN_CUACA)))
-    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-
-    return vision, vectors
-
-
-@st.cache_data(show_spinner="Memeriksa foto...")
-def skor_bukan_cuaca(image_bytes):
-    vision, text_vectors = load_pemeriksa()
-    image = ImageOps.exif_transpose(
-        Image.open(io.BytesIO(image_bytes))
-    ).convert("RGB")
-
-    vector = next(iter(vision.embed([image])))
-    vector = vector / np.linalg.norm(vector)
-
-    logits = 100 * text_vectors @ vector
-    probs = np.exp(logits - logits.max())
-    probs /= probs.sum()
-
-    return float(probs[len(TEKS_CUACA):].sum())
-
-
-# ============================================================
 # 6. FUNGSI PENDUKUNG
 # ============================================================
 
@@ -1234,23 +1169,6 @@ elif page == "Prediksi":
                 unsafe_allow_html=True
             )
 
-        # PERIKSA FOTO KAMERA SEBELUM BOLEH DIANALISIS
-
-        foto_ditolak = False
-
-        if image is not None and st.session_state.image_source == "Kamera":
-
-            try:
-                foto_ditolak = skor_bukan_cuaca(image_bytes) > BATAS_TOLAK
-            except Exception as e:
-                st.info(f"Pemeriksa foto tidak bisa dijalankan: {e}")
-
-            if foto_ditolak:
-                st.warning(
-                    "Ini bukan objek cuaca. Arahkan kamera ke pemandangan "
-                    "atau kondisi cuaca, lalu ambil foto ulang."
-                )
-
         # TOMBOL ANALISIS DAN HAPUS
 
         analyze_col, delete_col = st.columns([1.15, 1])
@@ -1262,7 +1180,7 @@ elif page == "Prediksi":
                 key="analyze_image",
                 icon=":material/search:",
                 use_container_width=True,
-                disabled=(image is None or foto_ditolak)
+                disabled=(image is None)
             )
 
         with delete_col:
