@@ -228,7 +228,7 @@ Jika nama berkas utama berbeda, sesuaikan perintah tersebut dengan nama file apl
 
 Aplikasi dapat diakses langsung melalui tautan berikut:
 
-**https://skyvisionn.streamlit.app/**
+**https://weatherrecognition.streamlit.app/**
 
 ## Menjalankan Ulang Proses Training
 
